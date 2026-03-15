@@ -96,6 +96,10 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #18191c;
         }
+        /* Style for hidden URL */
+        .url-hidden {
+            -webkit-text-security: disc;
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4">
@@ -131,7 +135,7 @@
                         <span class="section-label mb-0">Text Content</span>
                         <div class="flex gap-1">
                             <button onclick="formatText('**', '**')" class="format-btn" title="Bold">B</button>
-                            <button onclick="formatText('*', '*')" class="format-btn italic" title="Italic">I</button>
+                            <button onclick="formatText('*', '*')" class="format-btn italic" title="I">I</button>
                             <button onclick="formatText('~~', '~~')" class="format-btn line-through" title="Strikethrough">S</button>
                             <button onclick="formatText('```\n', '\n```')" class="format-btn font-mono" title="Code Block">Code</button>
                             <button onclick="formatText('||', '||')" class="format-btn" title="Spoiler">||</button>
@@ -160,7 +164,7 @@
                         <button onclick="quickAction('**POLL TIME!**\nShould we do a game night?\n👍 = Yes\n👎 = No')" class="text-xs bg-[#383a40] p-2 rounded hover:bg-[#4e5058] text-left">📊 Poll</button>
                         <button onclick="quickAction('🎉 **GIVEAWAY** 🎉\nReact with 🎁 to enter!')" class="text-xs bg-[#383a40] p-2 rounded hover:bg-[#4e5058] text-left">🎁 Giveaway</button>
                         <button onclick="quickAction('🔊 **JOIN VOICE CALL** 🔊\nHey everyone! Hop into the voice channel to hang out!')" class="text-xs bg-[#383a40] p-2 rounded hover:bg-[#4e5058] text-left border-l-2 border-blue-500">🔊 Voice Invitation</button>
-                        <button onclick="quickAction('**❓ Question of the 8880979867970685765657875647654657476547654643465354356433543654346376367536543435473436543654343437543753745354354347436543754364534537544364547543475437543564354345354354375435743654365743543 Day!**\nWhat is your favorite game? 👇')" class="text-xs bg-[#383a40] p-2 rounded hover:bg-[#4e5058] text-left">❓ QOTD</button>
+                        <button onclick="quickAction('**❓ Question of the Day!**\nWhat is your favorite game? 👇')" class="text-xs bg-[#383a40] p-2 rounded hover:bg-[#4e5058] text-left">❓ QOTD</button>
                         <button onclick="quickAction('⏰ **EVENT STARTING** ⏰\nJoin the VC now for our community event!')" class="text-xs bg-[#383a40] p-2 rounded hover:bg-[#4e5058] text-left">⏰ Event Alert</button>
                         <button onclick="clearAll()" class="text-xs bg-[#da373c]/20 text-[#da373c] p-2 rounded hover:bg-[#da373c]/30 text-left">🗑️ Clear Everything</button>
                     </div>
@@ -224,8 +228,12 @@
 
             <div id="view-config" class="hidden space-y-4">
                 <div class="bg-yellow-900/20 border border-yellow-700 p-4 rounded-lg">
-                    <h3 class="text-yellow-500 font-bold mb-2">Webhook Connection</h3>
-                    <input type="password" id="customWebhookUrl" placeholder="https://discord.com/api/webhooks/..." class="w-full p-3 rounded discord-input focus:border-yellow-500">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-yellow-500 font-bold">Webhook Connection</h3>
+                        <button onclick="toggleUrlVisibility()" class="text-[10px] bg-yellow-700/30 px-2 py-1 rounded text-yellow-500 hover:bg-yellow-700/50">SHOW/HIDE</button>
+                    </div>
+                    <input type="password" id="customWebhookUrl" placeholder="Paste your webhook URL here..." class="w-full p-3 rounded discord-input focus:border-yellow-500">
+                    <p class="text-[10px] text-yellow-600 mt-2 italic">Your URL is masked for privacy. If this box is empty, the default internal URL is used.</p>
                 </div>
             </div>
         </div>
@@ -239,7 +247,8 @@
     </div>
 
     <script>
-        const DEFAULT_WEBHOOK_URL = "https://discord.com/api/webhooks/1476739099116441621/6qfvNm8MVvgP0TuV2YHtYC1X3ssVbc335r63MLHPp6ZUpYuyWps0pDecxgz3aMwuEADU";
+        // The default URL is kept here, but masked in the UI
+        const DEFAULT_WEBHOOK_URL = "https://discord.com/api/webhooks/1410055197115551866/6qfvNm8MVvgP0TuV2YHtYC1X3ssVbc335r63MLHPp6ZUpYuyWps0pDecxgz3aMwuEADU";
         const IMGBB_API_KEY = "699066468a3560241743f50800a74735";
         let activeTab = 'basic';
         let uploadedAvatarUrl = "";
@@ -263,6 +272,11 @@
             });
             document.getElementById(`view-${tabId}`).classList.remove('hidden');
             document.getElementById(`tab-${tabId}`).classList.add('active');
+        }
+
+        function toggleUrlVisibility() {
+            const input = document.getElementById('customWebhookUrl');
+            input.type = input.type === 'password' ? 'text' : 'password';
         }
 
         function showStatus(text, isError = false) {
@@ -333,7 +347,9 @@
 
         async function sendEverything() {
             const sendBtn = document.getElementById('sendBtn');
-            const url = document.getElementById('customWebhookUrl').value.trim() || DEFAULT_WEBHOOK_URL;
+            const urlInput = document.getElementById('customWebhookUrl').value.trim();
+            const url = urlInput || DEFAULT_WEBHOOK_URL;
+            
             const payload = {
                 content: document.getElementById('message').value.trim() || undefined,
                 username: document.getElementById('username').value.trim() || undefined,
